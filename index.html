@@ -62,7 +62,32 @@ td:first-child{text-align:left;font-size:13px;color:#3b4f68;letter-spacing:-.2px
 .n3{font-size:12.5px;color:#93a1b3}
 .trend td{font-size:12.5px;padding:9px 0}
 .trend td:first-child{color:#5b6e85;font-variant-numeric:tabular-nums}
-.trend td.on:first-child{color:#12365e;font-weight:700}
+.trend td.on:first-child,.trend tr.on td:first-child{color:#12365e;font-weight:700}
+
+/* 일별 › 날짜 누르면 그날 학교 펼침 */
+.trend tr.day{cursor:pointer}
+.trend tr.day td{transition:background .15s;padding-top:13px;padding-bottom:13px}
+.trend tr.day:active td{background:#f1f6fc}
+.trend tr.day.open td{background:#f6f9fd}
+.trend tr.day.open td:first-child{color:#0f3358;font-weight:700}
+.trend tr.day.open td:first-child .cv{transform:rotate(90deg);border-left-color:#2e6fb7}
+.trend td:first-child .cv{display:inline-block;width:0;height:0;margin-right:5px;border-left:4.5px solid #aebbcb;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .16s,border-color .16s;transform:translateY(-1px)}
+tr.det td{padding:0;border-top:0;text-align:left}
+.dwrap{padding:3px 0 11px 15px;margin:0 0 1px 3px;border-left:2px solid #dde7f2}
+.dsum{font-size:11px;color:#8b98aa;margin:0 0 6px;letter-spacing:-.2px}
+.dsum b{font-weight:600;color:#41566e}
+.dg{display:grid;grid-template-columns:1fr 42px 45px 40px;align-items:center;gap:3px}
+.dg > span{font-size:11.5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dg .ds{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:#3b4f68;letter-spacing:-.2px}
+.dg.dh{padding-bottom:5px}
+.dg.dh > span{font-size:9px;font-weight:600;color:#a3b0c0;letter-spacing:-.3px}
+.dg.dh .ds{font-size:9.5px;color:#a3b0c0}
+.dg.drow{padding:5px 0;border-top:1px dashed #ecf1f7}
+.dg.dh + .dg.drow{border-top:0}
+.dg.drow .n1{color:#12365e;font-weight:700}
+.dg.drow .n2{color:#5d708a}
+.dg.drow .n3{color:#93a1b3}
+.dempty{padding:4px 0 2px;font-size:11.5px;color:#a3b0c0}
 .trend .pair{color:#24384f}
 .trend .pair i{font-style:normal;color:#93a1b3;padding:0 2px}
 .trend .zero{color:#c3ccd8}
@@ -454,22 +479,63 @@ function draw(){
   $('sumMsg').textContent = any ? '' : '기록이 없습니다.';
   $('sumMsg').hidden = !!any;
 
-  var list = rows.slice().reverse();
+  drawDays();
+}
+
+/* ── 일별: 날짜를 누르면 그날 열람한 학교가 펼쳐진다 ── */
+var openDay = '';
+
+function dayDetail(dayStr){
+  var all = (state.data && state.data.schools) || [];
+  var seen = {}, arr = [], taps = 0;
+  all.forEach(function(r){
+    if(r.d !== dayStr) return;
+    if(!seen[r.s]){ seen[r.s] = {s:r.s, o:0, t:0}; arr.push(seen[r.s]); }
+    seen[r.s].o += r.o; seen[r.s].t += r.t;
+  });
+  arr.sort(function(a, b){ return (b.o + b.t) - (a.o + a.t) || (a.s < b.s ? -1 : 1); });
+  arr.forEach(function(r){ taps += r.o + r.t; });
+  var lines = arr.length ? arr.map(function(r){
+    return '<div class="dg drow"><span class="ds" title="' + esc(r.s) + '">' + esc(r.s) + '</span>' +
+      '<span class="n1">' + nf(r.o) + '</span><span class="n2">' + nf(r.t) + '</span><span class="n3">' + nf(r.o + r.t) + '</span></div>';
+  }).join('') : '<div class="dempty">열람한 학교가 없습니다</div>';
+  var head = arr.length ? '<div class="dg dh"><span class="ds">학교</span><span>내 기기</span><span>다른 기기</span><span>합계</span></div>' : '';
+  return '<tr class="det"><td colspan="5"><div class="dwrap">' +
+    '<div class="dsum">열람한 학교 <b>' + nf(arr.length) + '곳 · ' + nf(taps) + '회</b></div>' +
+    head + lines + '</div></td></tr>';
+}
+
+function drawDays(){
+  var d = state.data;
+  if(!d) return;
+  var list = d.days.slice().reverse();
   $('dayCount').textContent = list.length ? '총 ' + list.length + '일' : '';
   if(!list.length){
     $('dayBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#a7b3c3;padding:22px 0">기록이 없습니다.</td></tr>';
-  }else{
-    $('dayBody').innerHTML = list.map(function(r){
-      var on = r.d === d.today ? ' class="on"' : '';
-      var f = function(k){
-        var a = r[k][0], b = r[k][1];
-        if(!a && !b) return '<span class="zero">0</span>';
-        return '<span class="pair">' + nf(a) + '<i>/</i>' + nf(b) + '</span>';
-      };
-      return '<tr class="trend"><td' + on + '>' + r.d.slice(2).replace(/-/g, '.') + '</td><td>' + f('open') + '</td><td>' + f('gps') + '</td><td>' + f('search') + '</td><td>' + f('school') + '</td></tr>';
-    }).join('');
+    return;
   }
+  $('dayBody').innerHTML = list.map(function(r){
+    var isOpen = r.d === openDay;
+    var f = function(k){
+      var a = r[k][0], b = r[k][1];
+      if(!a && !b) return '<span class="zero">0</span>';
+      return '<span class="pair">' + nf(a) + '<i>/</i>' + nf(b) + '</span>';
+    };
+    var cls = 'trend day' + (r.d === d.today ? ' on' : '') + (isOpen ? ' open' : '');
+    var out = '<tr class="' + cls + '" data-d="' + r.d + '"><td><i class="cv"></i>' + r.d.slice(2).replace(/-/g, '.') + '</td>' +
+      '<td>' + f('open') + '</td><td>' + f('gps') + '</td><td>' + f('search') + '</td><td>' + f('school') + '</td></tr>';
+    if(isOpen) out += dayDetail(r.d);
+    return out;
+  }).join('');
 }
+
+$('dayBody').addEventListener('click', function(e){
+  var tr = e.target.closest ? e.target.closest('tr.day') : null;
+  if(!tr) return;
+  var d = tr.getAttribute('data-d') || '';
+  openDay = openDay === d ? '' : d;
+  drawDays();
+});
 
 var schTgt = 'today';
 function drawSchools(all){
@@ -487,7 +553,7 @@ function drawSchools(all){
   $('schCount').textContent = list.length ? list.length + '곳 · ' + nf(taps) + '회' : '';
   $('schBody').innerHTML = list.length ? list.map(function(r){
     return '<tr><td title="' + esc(r.s) + '">' + esc(r.s) + '</td><td class="n1">' + nf(r.o) + '</td><td class="n2">' + nf(r.t) + '</td><td class="n3">' + nf(r.o + r.t) + '</td></tr>';
-  }).join('') : '<tr><td colspan="4" style="text-align:center;color:#a7b3c3;padding:18px 0">기록이 없습니다.</td></tr>';
+  }).join('') : '<tr><td colspan="4" style="text-align:center;color:#a7b3c3;padding:18px 0">열람한 학교가 없습니다</td></tr>';
 }
 $('schSeg').addEventListener('click', function(e){
   var b = e.target.closest('button[data-k]');
