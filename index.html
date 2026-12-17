@@ -40,10 +40,14 @@ header h1{margin:0;font-size:16.5px;letter-spacing:-.4px;font-weight:700;flex:1}
 .iconbtn:active{background:rgba(255,255,255,.24)}
 .iconbtn svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 main{padding:14px 14px 26px;max-width:520px;margin:0 auto}
-.meta{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px;font-size:11.5px;color:#7c8b9e}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 12px;font-size:11.5px;color:#7c8b9e}
 .meta b{font-weight:600;color:#4c6076}
-#refresh{border:0;background:none;color:#2e6fb7;font-size:12px;font-weight:600;padding:4px 2px}
-#refresh:active{opacity:.6}
+#when{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .acts{display:flex;align-items:center;gap:9px;flex:0 0 auto;white-space:nowrap}
+#refresh,#eggBtn{border:0;background:none;font-size:12px;font-weight:600;padding:4px 2px}
+#refresh{color:#2e6fb7}
+#eggBtn{color:#5f7590}
+#refresh:active,#eggBtn:active{opacity:.6}
 tr.sec td{padding:12px 0 6px;border-top:1px solid #e6ecf3;font-size:11.5px;font-weight:700;color:#31485f;letter-spacing:-.2px}
 tr.sec:first-child td{border-top:0;padding-top:2px}
 tr.sec td span{font-weight:500;color:#9aa7b8;margin-left:4px}
@@ -191,7 +195,10 @@ footer b{font-weight:600;color:#93a1b3}
   <main>
     <div class="meta">
       <span id="when"></span>
-      <button id="refresh">새로고침</button>
+      <span class="acts">
+        <button id="eggBtn">기기코드 변경</button>
+        <button id="refresh">새로고침</button>
+      </span>
     </div>
 
     <div class="card">
@@ -760,7 +767,15 @@ function act_(a, id, self){
 }
 
 var PW_PAGE = 'https://github.com/remake1021/school-kitchen-admin/actions/workflows/change-password.yml';
+var EGG_PAGE = 'https://github.com/remake1021/school-kitchen/actions/workflows/change-egg.yml';
 var hdTaps = [], hdLock = 0;
+
+function openPage(url){
+  var w = null;
+  try{ w = window.open(url, '_blank'); }catch(e){ w = null; }
+  if(w){ try{ w.opener = null; }catch(e){} return; }
+  try{ location.href = url; }catch(e){}
+}
 
 $('hdT').addEventListener('click', function(){
   var now = Date.now();
@@ -769,11 +784,11 @@ $('hdT').addEventListener('click', function(){
   hdTaps.push(now);
   if(hdTaps.length < 3) return;
   hdTaps = []; hdLock = now;
-  var w = null;
-  try{ w = window.open(PW_PAGE, '_blank'); }catch(e){ w = null; }
-  if(w){ try{ w.opener = null; }catch(e){} return; }
-  try{ location.href = PW_PAGE; }catch(e){}
+  openPage(PW_PAGE);
 });
+
+/* 상단 기기코드 변경 → 직원용 검색기의 번호를 바꾸는 GitHub Actions 화면 */
+$('eggBtn').addEventListener('click', function(){ openPage(EGG_PAGE); });
 
 function esc(s){
   return String(s || '').replace(/[&<>"']/g, function(c){
