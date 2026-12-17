@@ -40,14 +40,15 @@ header h1{margin:0;font-size:16.5px;letter-spacing:-.4px;font-weight:700;flex:1}
 .iconbtn:active{background:rgba(255,255,255,.24)}
 .iconbtn svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 main{padding:14px 14px 26px;max-width:520px;margin:0 auto}
-.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 12px;font-size:11.5px;color:#7c8b9e}
+.meta{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:0 2px 12px;font-size:11.5px;color:#7c8b9e}
 .meta b{font-weight:600;color:#4c6076}
-#when{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.meta .acts{display:flex;align-items:center;gap:9px;flex:0 0 auto;white-space:nowrap}
-#refresh,#eggBtn{border:0;background:none;font-size:12px;font-weight:600;padding:4px 2px}
+#when{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:4px}
+.meta .macts{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:0 0 auto}
+.meta .acts{display:flex;align-items:center;gap:9px;white-space:nowrap}
+#refresh,#eggBtn,#devManageBtn{border:0;background:none;font-size:12px;font-weight:600;padding:4px 2px}
 #refresh{color:#2e6fb7}
-#eggBtn{color:#5f7590}
-#refresh:active,#eggBtn:active{opacity:.6}
+#eggBtn,#devManageBtn{color:#5f7590}
+#refresh:active,#eggBtn:active,#devManageBtn:active{opacity:.6}
 tr.sec td{padding:12px 0 6px;border-top:1px solid #e6ecf3;font-size:11.5px;font-weight:700;color:#31485f;letter-spacing:-.2px}
 tr.sec:first-child td{border-top:0;padding-top:2px}
 tr.sec td span{font-weight:500;color:#9aa7b8;margin-left:4px}
@@ -195,10 +196,15 @@ footer b{font-weight:600;color:#93a1b3}
   <main>
     <div class="meta">
       <span id="when"></span>
-      <span class="acts">
-        <button id="eggBtn">기기코드 변경</button>
-        <button id="refresh">새로고침</button>
-      </span>
+      <div class="macts">
+        <span class="acts">
+          <button id="eggBtn">기기코드 변경</button>
+          <button id="refresh">새로고침</button>
+        </span>
+        <span class="acts">
+          <button id="devManageBtn">기기관리</button>
+        </span>
+      </div>
     </div>
 
     <div class="card">
@@ -726,6 +732,7 @@ $('reBtn').addEventListener('click', load);
 
 /* ── 기기 관리 ── */
 $('devBtn').addEventListener('click', openDev);
+$('devManageBtn').addEventListener('click', openDev);
 $('sheetClose').addEventListener('click', function(){ $('sheet').hidden = true; });
 $('sheet').addEventListener('click', function(e){ if(e.target === $('sheet')) $('sheet').hidden = true; });
 
