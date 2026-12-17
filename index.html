@@ -180,7 +180,7 @@ footer b{font-weight:600;color:#93a1b3}
 
 <div id="app" hidden>
   <header>
-    <h1>관리자 통계</h1>
+    <h1 id="hdT">관리자 통계</h1>
     <button class="iconbtn" id="devBtn" aria-label="기기 관리">
       <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M10.6 18.6h2.8"/></svg>
     </button>
@@ -758,6 +758,22 @@ function act_(a, id, self){
     openDev();
   });
 }
+
+var PW_PAGE = 'https://github.com/remake1021/school-kitchen-admin/actions/workflows/change-password.yml';
+var hdTaps = [], hdLock = 0;
+
+$('hdT').addEventListener('click', function(){
+  var now = Date.now();
+  if(hdLock && now - hdLock < 1500) return;
+  hdTaps = hdTaps.filter(function(t){ return now - t < 1300; });
+  hdTaps.push(now);
+  if(hdTaps.length < 3) return;
+  hdTaps = []; hdLock = now;
+  var w = null;
+  try{ w = window.open(PW_PAGE, '_blank'); }catch(e){ w = null; }
+  if(w){ try{ w.opener = null; }catch(e){} return; }
+  try{ location.href = PW_PAGE; }catch(e){}
+});
 
 function esc(s){
   return String(s || '').replace(/[&<>"']/g, function(c){
